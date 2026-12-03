@@ -223,4 +223,64 @@
 
         const listEl = document.getElementById('record-list');
         listEl.innerHTML = '';
+        const wishListEl = document.getElementById('wish-list');
+        if (wishListEl) wishListEl.innerHTML = '';
+
+        records.forEach(r => {
+            if (r.type === 'in') totalIn += r.amount;
+            else totalOut += r.amount;
+
+            const li = document.createElement('li');
+            const sign = r.type === 'in' ? '+' : '-';
+            const colorClass = r.type === 'in' ? 'plus' : 'minus';
+            li.innerHTML = `
+                <div>
+                    <div style="font-weight:bold;">${r.desc}</div>
+                    <div style="font-size:12px; color:#94a3b8;">${r.date}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="${colorClass}" style="font-weight:bold;">${sign}${r.amount.toLocaleString()}원</span>
+                    <button onclick="deleteRecord(${r.id})" class="btn-danger">삭제</button>
+                </div>
+            `;
+            listEl.appendChild(li);
+        });
+
+        wishes.forEach(w => {
+            if (!wishListEl) return;
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <div>
+                    <div style="font-weight:bold;">${w.name}</div>
+                    <div style="font-size:12px; color:#94a3b8;">${w.price.toLocaleString()}원</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <button onclick="buyWish(${w.id})" class="btn-valo">구매</button>
+                    <button onclick="deleteWish(${w.id})" class="btn-danger">삭제</button>
+                </div>
+            `;
+            wishListEl.appendChild(li);
+        });
+
+        const currentBalance = totalIn - totalOut;
+        const remainGoal = Math.max(0, MASTER_GOAL - currentBalance);
+
+        const elIn = document.getElementById('total-in');
+        const elOut = document.getElementById('total-out');
+        const elBal = document.getElementById('balance');
+        const elRem = document.getElementById('remain-goal');
+
+        if (elIn) elIn.textContent = totalIn.toLocaleString() + '원';
+        if (elOut) elOut.textContent = totalOut.toLocaleString() + '원';
+        if (elBal) elBal.textContent = currentBalance.toLocaleString() + '원';
+        if (elRem) elRem.textContent = remainGoal.toLocaleString() + '원';
+    }
+
+    function deleteWish(id) {
+        wishes = wishes.filter(w => w.id !== id);
+        saveAndRender();
+    }
+</script>
+</body>
+</html>
 
