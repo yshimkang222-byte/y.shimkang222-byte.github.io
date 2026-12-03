@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스킨 모으기 - 50만원 프로젝트</title>
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --accent: #38bdf8; --plus: #4ade80; --minus: #f87171; --valo: #ff4655; --gold: #fbbf24; }
+        body { font-family: 'Pretendard', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 600px; }
+        .card { background: var(--card); padding: 20px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        h1, h2, h3 { margin-top: 0; }
+        input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 14px; }
+        button { background: var(--accent); color: #0f172a; font-weight: bold; cursor: pointer; border: none; }
+        button:hover { opacity: 0.9; }
+        .btn-valo { background: var(--valo); color: white; }
+        .btn-danger { background: var(--minus); color: white; padding: 4px 8px; font-size: 12px; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+        .stat-box { background: #0f172a; padding: 12px; border-radius: 8px; }
+        .stat-val { font-size: 18px; font-weight: bold; margin-top: 5px; }
+        .plus { color: var(--plus); }
+        .minus { color: var(--minus); }
+        .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+        .form-row input, .form-row select { flex: 1; min-width: 100px; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #334155; }
+        .alert-box { padding: 12px; border-radius: 8px; background: #334155; font-size: 14px; line-height: 1.5; }
+        .progress-bg { background: #0f172a; border-radius: 999px; height: 18px; width: 100%; overflow: hidden; margin: 10px 0; border: 1px solid #334155; }
+        .progress-bar { background: linear-gradient(90deg, #ff4655, #fbbf24); height: 100%; transition: width 0.4s ease; }
+        .wish-progress-bg { background: #0f172a; border-radius: 999px; height: 12px; width: 100%; overflow: hidden; margin: 8px 0; }
+        .wish-progress-bar { background: linear-gradient(90deg, #38bdf8, #4ade80); height: 100%; transition: width 0.3s; }
+        .wish-item { background: #0f172a; padding: 12px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #334155; }
+        #app-screen { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="login-screen" class="card" style="text-align: center; margin-top: 100px;">
+        <h2>🔒 스킨 모으기</h2>
+        <p style="color: #94a3b8; font-size: 14px;">비밀번호를 입력해야 접근할 수 있습니다. (초기 비번: 1234)</p>
+        <input type="password" id="pw-input" placeholder="비밀번호 입력" onkeyup="if(event.key==='Enter') checkPw()">
+        <button onclick="checkPw()">접속하기</button>
+    </div>
+
+    <div id="app-screen">
+        <div class="card" style="border: 1px solid var(--gold);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2 style="color:var(--gold); margin:0;">🏆 스킨 모으기: 500,000원</h2>
+                <button onclick="changePw()" style="background:#475569; color:white; font-size:12px;">비번 변경</button>
+            </div>
+            <div class="progress-bg">
+                <div id="master-bar" class="progress-bar" style="width: 0%;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:15px;">
+                <span>달성률: <strong id="master-percent" style="color:var(--gold);">0%</strong></span>
+                <span>남은 금액: <strong id="master-remain">500,000원</strong></span>
+            </div>
+
+            <div class="grid">
+                <div class="stat-box">
+                    <div>누적 벌이</div>
+                    <div id="total-in" class="stat-val plus">0원</div>
+                </div>
+                <div class="stat-box">
+                    <div>누적 소비</div>
+                    <div id="total-out" class="stat-val minus">0원</div>
+                </div>
+                <div class="stat-box">
+                    <div>현재 잔액</div>
+                    <div id="balance" class="stat-val" style="color:var(--accent);">0원</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>🔫 사고 싶은 스킨 리스트</h3>
+            <div class="form-row">
+                <input type="text" id="wish-name" placeholder="스킨 이름 (예: 쿠로나미 세트)">
+                <input type="number" id="wish-price" placeholder="가격 (원, 예: 95000)">
+                <button class="btn-valo" onclick="addWish()">추가</button>
+            </div>
+            <div id="wish-list"></div>
+        </div>
+
+        <div class="card">
+            <h3>📊 평균 대비 소비 리포트</h3>
+            <div id="analysis-report" class="alert-box">
+                아직 기록된 소비 내역이 없습니다. 내역을 추가해 보세요!
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>✍️ 벌이 / 소비 기록하기</h3>
+            <div class="form-row">
+                <select id="type">
+                    <option value="in">벌이 (+수입)</option>
+                    <option value="out">소비 (-지출)</option>
+                </select>
+                <input type="text" id="desc" placeholder="내용 (예: 샤프 디깅 판매, 간식)">
+                <input type="number" id="amount" placeholder="금액 (원)">
+                <button onclick="addRecord()">기록</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin:0;">📜 상세 내역</h3>
+                <button onclick="resetAll()" class="btn-danger">전체 초기화</button>
+            </div>
+            <ul id="record-list"></ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    const MASTER_GOAL = 500000;
+    const DEFAULT_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
+    let records = JSON.parse(localStorage.getItem('life_records')) || [];
+    let wishes = JSON.parse(localStorage.getItem('life_wishes')) || [];
+
+    async function sha256(message) {
+        const msgBuffer = new TextEncoder().encode(message);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function checkPw() {
+        const input = document.getElementById('pw-input').value;
+        const hash = await sha256(input);
+        const savedHash = localStorage.getItem('life_pw_hash') || DEFAULT_HASH;
+
+        if (hash === savedHash) {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-screen').style.display = 'block';
+            render();
+        } else {
+            alert("비밀번호가 틀렸습니다!");
+        }
+    }
+
+    async function changePw() {
+        const newPw = prompt("새로 설정할 비밀번호를 입력하세요:");
+        if (newPw && newPw.trim() !== "") {
+            const newHash = await sha256(newPw.trim());
+            localStorage.setItem('life_pw_hash', newHash);
+            alert("비밀번호가 변경되었습니다!");
+        }
+    }
+
+    function addWish() {
+        const name = document.getElementById('wish-name').value.trim();
+        const price = parseInt(document.getElementById('wish-price').value);
+        if (!name || isNaN(price) || price <= 0) {
+            alert("스킨 이름과 가격을 정확히 입력하세요.");
+            return;
+        }
+        wishes.push({ id: Date.now(), name, price });
+        saveAndRender();
+        document.getElementById('wish-name').value = '';
+        document.getElementById('wish-price').value = '';
+    }
+
+    function buyWish(id) {
+        const wish = wishes.find(w => w.id === id);
+        if (!wish) return;
+        if (confirm(`[${wish.name}] (${wish.price.toLocaleString()}원) 스킨을 구매 처리할까요?`)) {
+            const today = new Date().toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' });
+            records.unshift({ id: Date.now(), date: today, type: 'out', desc: `스킨 구매: ${wish.name}`, amount: wish.price });
+            wishes = wishes.filter(w => w.id !== id);
+            saveAndRender();
+        }
+    }
+
+    function deleteWish(id) {
+        wishes = wishes.filter(w => w.id !== id);
+        saveAndRender();
+    }
+
+    function addRecord() {
+        const type = document.getElementById('type').value;
+        const desc = document.getElementById('desc').value.trim();
+        const amount = parseInt(document.getElementById('amount').value);
+
+        if (!desc || isNaN(amount) || amount <= 0) {
+            alert("내용과 올바른 금액을 입력하세요.");
+            return;
+        }
+
+        const today = new Date().toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' });
+        records.unshift({ id: Date.now(), date: today, type, desc, amount });
+        saveAndRender();
+
+        document.getElementById('desc').value = '';
+        document.getElementById('amount').value = '';
+    }
+
+    function deleteRecord(id) {
+        records = records.filter(r => r.id !== id);
+        saveAndRender();
+    }
+
+    function resetAll() {
+        if (confirm("정말 모든 기록을 삭제할까요?")) {
+            records = [];
+            wishes = [];
+            saveAndRender();
+        }
+    }
+
+    function saveAndRender() {
+        localStorage.setItem('life_records', JSON.stringify(records));
+        localStorage.setItem('life_wishes', JSON.stringify(wishes));
+        render();
+    }
+
+    function render() {
+        let totalIn = 0;
+        let totalOut = 0;
+        let outList = [];
+        let inList = [];
+
+        const listEl = document.getElementById('record-list');
+        listEl.innerHTML = '';
+
