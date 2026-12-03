@@ -1,286 +1,377 @@
+html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>스킨 모으기 - 50만원 프로젝트</title>
+    <title>용돈 벌이 - 50만원 프로젝트</title>
+    <link rel="stylesheet" as="style" crossorigin href="https://jsdelivr.net" />
     <style>
-        :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --accent: #38bdf8; --plus: #4ade80; --minus: #f87171; --valo: #ff4655; --gold: #fbbf24; }
-        body { font-family: 'Pretendard', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; justify-content: center; }
-        .container { width: 100%; max-width: 600px; }
-        .card { background: var(--card); padding: 20px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-        h1, h2, h3 { margin-top: 0; }
-        input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 14px; }
-        button { background: var(--accent); color: #0f172a; font-weight: bold; cursor: pointer; border: none; }
-        button:hover { opacity: 0.9; }
-        .btn-valo { background: var(--valo); color: white; }
-        .btn-danger { background: var(--minus); color: white; padding: 4px 8px; font-size: 12px; }
-        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
-        .stat-box { background: #0f172a; padding: 12px; border-radius: 8px; }
-        .stat-val { font-size: 18px; font-weight: bold; margin-top: 5px; }
+        :root {
+            --bg: #090d16;
+            --card: #111827;
+            --card-sub: #1f2937;
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #f9fafb;
+            --text-muted: #9ca3af;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.25);
+            --plus: #10b981;
+            --plus-bg: rgba(16, 185, 129, 0.12);
+            --minus: #ef4444;
+            --minus-bg: rgba(239, 68, 68, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px 16px 60px;
+            display: flex;
+            justify-content: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 640px;
+        }
+
+        /* 로그인 화면 */
+        #login-screen {
+            margin-top: 12vh;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 36px 28px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            background: rgba(59, 130, 246, 0.15);
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        /* 헤더 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 4px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin: 4px 0 0;
+        }
+
+        /* 카드 공통 */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* 목표 달성률 메인 대시보드 */
+        .hero-balance {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin: 6px 0 16px;
+        }
+
+        .progress-wrapper {
+            margin-bottom: 18px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+        }
+
+        .progress-info strong {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: var(--card-sub);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2563eb, #38bdf8);
+            border-radius: 999px;
+            transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* 3단 지표 그리드 */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: var(--card-sub);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 12px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-val {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
         .plus { color: var(--plus); }
         .minus { color: var(--minus); }
-        .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-        .form-row input, .form-row select { flex: 1; min-width: 100px; }
-        ul { list-style: none; padding: 0; margin: 0; }
-        li { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #334155; }
-        .alert-box { padding: 12px; border-radius: 8px; background: #334155; font-size: 14px; line-height: 1.5; }
-        .progress-bg { background: #0f172a; border-radius: 999px; height: 18px; width: 100%; overflow: hidden; margin: 10px 0; border: 1px solid #334155; }
-        .progress-bar { background: linear-gradient(90deg, #ff4655, #fbbf24); height: 100%; transition: width 0.4s ease; }
-        .wish-progress-bg { background: #0f172a; border-radius: 999px; height: 12px; width: 100%; overflow: hidden; margin: 8px 0; }
-        .wish-progress-bar { background: linear-gradient(90deg, #38bdf8, #4ade80); height: 100%; transition: width 0.3s; }
-        .wish-item { background: #0f172a; padding: 12px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #334155; }
-        #app-screen { display: none; }
+
+        /* 수입/지출 비율 분석 바 */
+        .ratio-bar {
+            display: flex;
+            height: 6px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: var(--card-sub);
+            margin-top: 14px;
+        }
+
+        .ratio-in { background: var(--plus); transition: width 0.3s ease; }
+        .ratio-out { background: var(--minus); transition: width 0.3s ease; }
+
+        .ratio-legend {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* 폼 입력 */
+        .form-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        input, select {
+            background: var(--card-sub);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+        }
+
+        .form-row input, .form-row select {
+            flex: 1;
+            min-width: 110px;
+        }
+
+        button {
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        button:hover {
+            filter: brightness(1.1);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-ghost {
+            background: var(--card-sub);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 7px 12px;
+            font-size: 12px;
+        }
+
+        .btn-ghost:hover {
+            color: var(--text);
+        }
+
+        .btn-buy {
+            background: var(--plus-bg);
+            color: var(--plus);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .btn-danger {
+            background: var(--minus-bg);
+            color: var(--minus);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        /* 필터 탭 */
+        .filter-tabs {
+            display: flex;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        .tab-btn.active {
+            background: var(--card-sub);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        /* 리스트 */
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 4px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        li:last-child {
+            border-bottom: none;
+            padding-bottom: 2px;
+        }
+
+        .item-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .item-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 24px 0;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 480px) {
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-balance {
+                font-size: 28px;
+            }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <div id="login-screen" class="card" style="text-align: center; margin-top: 100px;">
-        <h2>🔒 스킨 모으기</h2>
-        <p style="color: #94a3b8; font-size: 14px;">비밀번호를 입력해야 접근할 수 있습니다. (초기 비번: 1234)</p>
-        <input type="password" id="pw-input" placeholder="비밀번호 입력" onkeyup="if(event.key==='Enter') checkPw()">
-        <button onclick="checkPw()">접속하기</button>
-    </div>
-
-    <div id="app-screen">
-        <div class="card" style="border: 1px solid var(--gold);">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h2 style="color:var(--gold); margin:0;">🏆 스킨 모으기: 500,000원</h2>
-                <button onclick="changePw()" style="background:#475569; color:white; font-size:12px;">비번 변경</button>
-            </div>
-            <div class="progress-bg">
-                <div id="master-bar" class="progress-bar" style="width: 0%;"></div>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:14px; margin-bottom:15px;">
-                <span>달성률: <strong id="master-percent" style="color:var(--gold);">0%</strong></span>
-                <span>남은 금액: <strong id="master-remain">500,000원</strong></span>
-            </div>
-
-            <div class="grid">
-                <div class="stat-box">
-                    <div>누적 벌이</div>
-                    <div id="total-in" class="stat-val plus">0원</div>
-                </div>
-                <div class="stat-box">
-                    <div>누적 소비</div>
-                    <div id="total-out" class="stat-val minus">0원</div>
-                </div>
-                <div class="stat-box">
-                    <div>현재 잔액</div>
-                    <div id="balance" class="stat-val" style="color:var(--accent);">0원</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card">
-            <h3>🔫 사고 싶은 스킨 리스트</h3>
-            <div class="form-row">
-                <input type="text" id="wish-name" placeholder="스킨 이름 (예: 쿠로나미 세트)">
-                <input type="number" id="wish-price" placeholder="가격 (원, 예: 95000)">
-                <button class="btn-valo" onclick="addWish()">추가</button>
-            </div>
-            <div id="wish-list"></div>
-        </div>
-
-        <div class="card">
-            <h3>📊 평균 대비 소비 리포트</h3>
-            <div id="analysis-report" class="alert-box">
-                아직 기록된 소비 내역이 없습니다. 내역을 추가해 보세요!
-            </div>
-        </div>
-
-        <div class="card">
-            <h3>✍️ 벌이 / 소비 기록하기</h3>
-            <div class="form-row">
-                <select id="type">
-                    <option value="in">벌이 (+수입)</option>
-                    <option value="out">소비 (-지출)</option>
-                </select>
-                <input type="text" id="desc" placeholder="내용 (예: 샤프 디깅 판매, 간식)">
-                <input type="number" id="amount" placeholder="금액 (원)">
-                <button onclick="addRecord()">기록</button>
-            </div>
-        </div>
-
-        <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <h3 style="margin:0;">📜 상세 내역</h3>
-                <button onclick="resetAll()" class="btn-danger">전체 초기화</button>
-            </div>
-            <ul id="record-list"></ul>
+    <!-- 로그인 화면 -->
+    <div id="login-screen">
+        <span class="badge">PERSONAL FINANCE TRACKER</span>
+        <h2 style="margin: 0 0 8px; font-size: 22px;">용돈 벌이 프로젝트</h2>
+        <p style="margin: 0 0 24px; font-size: 14px; color: var(--text-muted);">목표 금액 500,000원 달성 현황판</p>
+        <div style="display: flex; gap: 8px; max-width: 320px; margin: 0 auto;">
+            <input type="password" id="pw-input" placeholder="비밀번호 입력" style="flex: 1;" onkeyup="if(event.key==='Enter') checkPw()">
+            <button onclick="checkPw()">접속</button>
         </div>
     </div>
-</div>
 
-<script>
-    const MASTER_GOAL = 500000;
-    const DEFAULT_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
-    let records = JSON.parse(localStorage.getItem('life_records')) || [];
-    let wishes = JSON.parse(localStorage.getItem('life_wishes')) || [];
+    <!-- 메인 대시보드 -->
+    <div id="app-screen" style="display: none;">
+        <div class="header">
+            <div>
+                <h1>용돈 벌이 - 50만원 프로젝트</h1>
+                <p>수입·지출 내역 및 목표 달성률 실시간 트래킹</p>
+            </div>
+            <button onclick="changePw()" class="btn-ghost">비밀번호 변경</button>
+        </div>
 
-    async function sha256(message) {
-        const msgBuffer = new TextEncoder().encode(message);
-        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    async function checkPw() {
-        const input = document.getElementById('pw-input').value;
-        const hash = await sha256(input);
-        const savedHash = localStorage.getItem('life_pw_hash') || DEFAULT_HASH;
-
-        if (hash === savedHash) {
-            document.getElementById('login-screen').style.display = 'none';
-            document.getElementById('app-screen').style.display = 'block';
-            render();
-        } else {
-            alert("비밀번호가 틀렸습니다!");
-        }
-    }
-
-    async function changePw() {
-        const newPw = prompt("새로 설정할 비밀번호를 입력하세요:");
-        if (newPw && newPw.trim() !== "") {
-            const newHash = await sha256(newPw.trim());
-            localStorage.setItem('life_pw_hash', newHash);
-            alert("비밀번호가 변경되었습니다!");
-        }
-    }
-
-    function addWish() {
-        const name = document.getElementById('wish-name').value.trim();
-        const price = parseInt(document.getElementById('wish-price').value);
-        if (!name || isNaN(price) || price <= 0) {
-            alert("스킨 이름과 가격을 정확히 입력하세요.");
-            return;
-        }
-        wishes.push({ id: Date.now(), name, price });
-        saveAndRender();
-        document.getElementById('wish-name').value = '';
-        document.getElementById('wish-price').value = '';
-    }
-
-    function buyWish(id) {
-        const wish = wishes.find(w => w.id === id);
-        if (!wish) return;
-        if (confirm(`[${wish.name}] (${wish.price.toLocaleString()}원) 스킨을 구매 처리할까요?`)) {
-            const today = new Date().toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' });
-            records.unshift({ id: Date.now(), date: today, type: 'out', desc: `스킨 구매: ${wish.name}`, amount: wish.price });
-            wishes = wishes.filter(w => w.id !== id);
-            saveAndRender();
-        }
-    }
-
-    function deleteWish(id) {
-        wishes = wishes.filter(w => w.id !== id);
-        saveAndRender();
-    }
-
-    function addRecord() {
-        const type = document.getElementById('type').value;
-        const desc = document.getElementById('desc').value.trim();
-        const amount = parseInt(document.getElementById('amount').value);
-
-        if (!desc || isNaN(amount) || amount <= 0) {
-            alert("내용과 올바른 금액을 입력하세요.");
-            return;
-        }
-
-        const today = new Date().toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' });
-        records.unshift({ id: Date.now(), date: today, type, desc, amount });
-        saveAndRender();
-
-        document.getElementById('desc').value = '';
-        document.getElementById('amount').value = '';
-    }
-
-    function deleteRecord(id) {
-        records = records.filter(r => r.id !== id);
-        saveAndRender();
-    }
-
-    function resetAll() {
-        if (confirm("정말 모든 기록을 삭제할까요?")) {
-            records = [];
-            wishes = [];
-            saveAndRender();
-        }
-    }
-
-    function saveAndRender() {
-        localStorage.setItem('life_records', JSON.stringify(records));
-        localStorage.setItem('life_wishes', JSON.stringify(wishes));
-        render();
-    }
-
-    function render() {
-        let totalIn = 0;
-        let totalOut = 0;
-        let outList = [];
-        let inList = [];
-
-        const listEl = document.getElementById('record-list');
-        listEl.innerHTML = '';
-        const wishListEl = document.getElementById('wish-list');
-        if (wishListEl) wishListEl.innerHTML = '';
-
-        records.forEach(r => {
-            if (r.type === 'in') totalIn += r.amount;
-            else totalOut += r.amount;
-
-            const li = document.createElement('li');
-            const sign = r.type === 'in' ? '+' : '-';
-            const colorClass = r.type === 'in' ? 'plus' : 'minus';
-            li.innerHTML = `
-                <div>
-                    <div style="font-weight:bold;">${r.desc}</div>
-                    <div style="font-size:12px; color:#94a3b8;">${r.date}</div>
-                </div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                    <span class="${colorClass}" style="font-weight:bold;">${sign}${r.amount.toLocaleString()}원</span>
-                    <button onclick="deleteRecord(${r.id})" class="btn-danger">삭제</button>
-                </div>
-            `;
-            listEl.appendChild(li);
-        });
-
-        wishes.forEach(w => {
-            if (!wishListEl) return;
-            const li = document.createElement('li');
-            li.innerHTML = `
-                <div>
-                    <div style="font-weight:bold;">${w.name}</div>
-                    <div style="font-size:12px; color:#94a3b8;">${w.price.toLocaleString()}원</div>
-                </div>
-                <div style="display:flex; align-items:center; gap:6px;">
-                    <button onclick="buyWish(${w.id})" class="btn-valo">구매</button>
-                    <button onclick="deleteWish(${w.id})" class="btn-danger">삭제</button>
-                </div>
-            `;
-            wishListEl.appendChild(li);
-        });
-
-        const currentBalance = totalIn - totalOut;
-        const remainGoal = Math.max(0, MASTER_GOAL - currentBalance);
-
-        const elIn = document.getElementById('total-in');
-        const elOut = document.getElementById('total-out');
-        const elBal = document.getElementById('balance');
-        const elRem = document.getElementById('remain-goal');
-
-        if (elIn) elIn.textContent = totalIn.toLocaleString() + '원';
-        if (elOut) elOut.textContent = totalOut.toLocaleString() + '원';
-        if (elBal) elBal.textContent = currentBalance.toLocaleString() + '원';
-        if (elRem) elRem.textContent = remainGoal.toLocaleString() + '원';
-    }
-
-    function deleteWish(id) {
-        wishes = wishes.filter(w => w.id !== id);
-        saveAndRender();
-    }
-</script>
-</body>
-</html>
-
+        <!-- 1. 핵심 요약 대시보드 -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 13px; color: var(--text-muted); font-weight: 600;
