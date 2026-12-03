@@ -175,4 +175,232 @@
         </div>
 
         <div class="card">
-            <div class="card-header">
+            <div class="card-header">                <h3 class="card-title">상세 내역 <span id="record-count" style="font-size: 12px; color: var(--text-muted); font-weight: 500;">(0건)</span></h3>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div class="filter-tabs">
+                        <button class="tab-btn active" onclick="setFilter('all', this)">전체</button>
+                        <button class="tab-btn" onclick="setFilter('in', this)">수입</button>
+                        <button class="tab-btn" onclick="setFilter('out', this)">지출</button>
+                    </div>
+                    <button onclick="resetAll()" class="btn-danger">초기화</button>
+                </div>
+            </div>
+            <ul id="record-list"></ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    const MASTER_GOAL = 500000;
+    const DEFAULT_PW = "1234";
+
+    let records = JSON.parse(localStorage.getItem('life_records')) || [];
+    let wishes = JSON.parse(localStorage.getItem('life_wishes')) || [];
+    let currentFilter = 'all';
+
+    function checkPw() {
+        const input = document.getElementById('pw-input').value.trim();
+        const savedPw = localStorage.getItem('life_pw_plain') || DEFAULT_PW;
+
+        if (input === savedPw) {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app-screen').style.display = 'block';
+            render();
+        } else {
+            alert("비밀번호가 일치하지 않습니다.");
+        }
+    }
+
+    function changePw() {
+        const newPw = prompt("새로 설정할 비밀번호를 입력하세요:");
+        if (newPw && newPw.trim() !== "") {
+            localStorage.setItem('life_pw_plain', newPw.trim());
+            alert("비밀번호가 변경되었습니다.");
+        }
+    }
+
+    function addRecord() {
+        const type = document.getElementById('type').value;
+        const desc = document.getElementById('desc').value.trim();
+        const amount = parseInt(document.getElementById('amount').value);
+
+        if (!desc || isNaN(amount) || amount <= 0) {
+            alert("내용과 올바른 금액을 입력하세요.");
+            return;
+        }
+
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('ko-KR', { year: '2-digit', month: '2-digit', day: '2-digit' });
+
+        records.unshift({ id: Date.now(), date: dateStr, type, desc, amount });
+        saveAndRender();
+
+        document.getElementById('desc').value = '';
+        document.getElementById('amount').value = '';
+    }
+
+    function deleteRecord(id) {
+        records = records.filter(r => r.id !== id);
+        saveAndRender();
+    }
+
+    function resetAll() {
+        if (confirm("모든 수입·지출 기록과 위시리스트를 초기화할까요?")) {
+            records = [];
+            wishes = [];
+            saveAndRender();
+        }
+    }
+
+    function addWish() {
+        const name = document.getElementById('wish-name').value.trim();
+        const price = parseInt(document.getElementById('wish-price').value);
+
+        if (!name || isNaN(price) || price <= 0) {
+            alert("항목명과 필요 금액을 정확히 입력하세요.");
+            return;
+        }
+
+        wishes.push({ id: Date.now(), name, price });
+        saveAndRender();
+
+        document.getElementById('wish-name').value = '';
+        document.getElementById('wish-price').value = '';
+    }
+
+    function buyWish(id) {
+        const wish = wishes.find(w => w.id === id);
+        if (!wish) return;
+
+        if (confirm(`[${wish.name}] (${wish.price.toLocaleString()}원) 항목을 구매 완료(지출) 처리할까요?`)) {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ko-KR', { year: '2-digit', month: '2-digit', day: '2-digit' });
+
+            records.unshift({
+                id: Date.now(),
+                date: dateStr,
+                type: 'out',
+                desc: `[목표달성] ${wish.name}`,
+                amount: wish.price
+            });
+            wishes = wishes.filter(w => w.id !== id);
+            saveAndRender();
+        }
+    }
+
+    function deleteWish(id) {
+        wishes = wishes.filter(w => w.id !== id);
+        saveAndRender();
+    }
+
+    function setFilter(filter, btnEl) {
+        currentFilter = filter;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+        render();
+    }
+
+    function saveAndRender() {
+        localStorage.setItem('life_records', JSON.stringify(records));
+        localStorage.setItem('life_wishes', JSON.stringify(wishes));
+        render();
+    }
+
+    function render() {
+        let totalIn = 0;
+        let totalOut = 0;
+        let inCount = 0;
+
+        records.forEach(r => {
+            if (r.type === 'in') {
+                totalIn += r.amount;
+                inCount++;
+            } else {
+                totalOut += r.amount;
+            }
+        });
+
+        const currentBalance = totalIn - totalOut;
+        const remainGoal = Math.max(0, MASTER_GOAL - currentBalance);
+        const rawPercent = Math.max(0, (currentBalance / MASTER_GOAL) * 100);
+        const clampedPercent = Math.min(100, rawPercent);
+        const avgIn = inCount > 0 ? Math.round(totalIn / inCount) : 0;
+
+        document.getElementById('balance').textContent = currentBalance.toLocaleString() + '원';
+        document.getElementById('goal-percent').textContent = rawPercent.toFixed(1) + '%';
+        document.getElementById('remain-goal').textContent = remainGoal.toLocaleString() + '원';
+        document.getElementById('progress-bar').style.width = clampedPercent + '%';
+
+        document.getElementById('total-in').textContent = '+' + totalIn.toLocaleString() + '원';
+        document.getElementById('total-out').textContent = '-' + totalOut.toLocaleString() + '원';
+        document.getElementById('avg-in').textContent = avgIn.toLocaleString() + '원';
+
+        const totalFlow = totalIn + totalOut;
+        if (totalFlow > 0) {
+            const inRatio = Math.round((totalIn / totalFlow) * 100);
+            const outRatio = 100 - inRatio;
+            document.getElementById('ratio-in-bar').style.width = inRatio + '%';
+            document.getElementById('ratio-out-bar').style.width = outRatio + '%';
+            document.getElementById('ratio-in-text').textContent = `수입 비중 ${inRatio}%`;
+            document.getElementById('ratio-out-text').textContent = `지출 비중 ${outRatio}%`;
+        } else {
+            document.getElementById('ratio-in-bar').style.width = '50%';
+            document.getElementById('ratio-out-bar').style.width = '50%';
+            document.getElementById('ratio-in-text').textContent = '수입 비중 0%';
+            document.getElementById('ratio-out-text').textContent = '지출 비중 0%';
+        }
+
+        const listEl = document.getElementById('record-list');
+        listEl.innerHTML = '';
+
+        const filteredRecords = records.filter(r => currentFilter === 'all' || r.type === currentFilter);
+        document.getElementById('record-count').textContent = `(${filteredRecords.length}건)`;
+
+        if (filteredRecords.length === 0) {
+            listEl.innerHTML = '<div class="empty-state">등록된 내역이 없습니다.</div>';
+        } else {
+            filteredRecords.forEach(r => {
+                const li = document.createElement('li');
+                const sign = r.type === 'in' ? '+' : '-';
+                const colorClass = r.type === 'in' ? 'plus' : 'minus';
+                li.innerHTML = `
+                    <div>
+                        <div class="item-title">${r.desc}</div>
+                        <div class="item-meta">${r.date} · ${r.type === 'in' ? '수입' : '지출'}</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="${colorClass}" style="font-weight: 700; font-size: 15px;">${sign}${r.amount.toLocaleString()}원</span>
+                        <button onclick="deleteRecord(${r.id})" class="btn-danger">삭제</button>
+                    </div>
+                `;
+                listEl.appendChild(li);
+            });
+        }
+
+        const wishListEl = document.getElementById('wish-list');
+        wishListEl.innerHTML = '';
+
+        if (wishes.length === 0) {
+            wishListEl.innerHTML = '<div class="empty-state">등록된 목표 사용 계획이 없습니다.</div>';
+        } else {
+            wishes.forEach(w => {
+                const canBuy = currentBalance >= w.price;
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div>
+                        <div class="item-title">${w.name}</div>
+                        <div class="item-meta">${w.price.toLocaleString()}원 ${canBuy ? '· <span class="plus">구매 가능</span>' : ''}</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <button onclick="buyWish(${w.id})" class="btn-buy">구매</button>
+                        <button onclick="deleteWish(${w.id})" class="btn-danger">삭제</button>
+                    </div>
+                `;
+                wishListEl.appendChild(li);
+            });
+        }
+    }
+</script>
+</body>
+</html>
+
